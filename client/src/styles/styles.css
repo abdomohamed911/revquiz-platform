@@ -186,3 +186,71 @@ button:hover {
   border-color: #b21f2d !important;
   color: #5c1018 !important;
 }
+
+.quiz-hint {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.review-title {
+  margin-top: 28px;
+}
+
+.review-question {
+  margin-bottom: 22px;
+}
+
+.review-question h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.review-number {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.review-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 2px solid #e5e5e5;
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+}
+
+.review-option.correct {
+  background-color: #d4edda !important;
+  border-color: #1e7e34 !important;
+  color: #0f3d1a !important;
+}
+
+.review-option.incorrect {
+  background-color: #f8d7da !important;
+  border-color: #b21f2d !important;
+  color: #5c1018 !important;
+}
+
+.review-option .answer-mark {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
