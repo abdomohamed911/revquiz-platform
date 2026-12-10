@@ -163,17 +163,18 @@ function QuizPage() {
             correctText !== null &&
             opt.text.trim().toLowerCase() === correctText.trim().toLowerCase();
           let state = "";
-          let label = "";
+          let mark = "";
           if (picked && isCorrectAnswer) {
             state = "correct";
-            label = "True";
+            mark = "\u2713";
           } else if (picked && isCorrectAnswer === false) {
             state = "incorrect";
-            label = "False";
+            mark = "\u00d7";
           } else if (isRightOption) {
             state = "correct";
-            label = "True";
+            mark = "\u2713";
           }
+          const markLabel = mark === "\u2713" ? "Correct answer" : mark === "\u00d7" ? "Wrong answer" : "";
           return (
             <div
               key={opt._id}
@@ -182,7 +183,11 @@ function QuizPage() {
               onClick={() => handleAnswer(opt)}
             >
               <span>{opt.text}</span>
-              {label && <strong className="answer-label">{label}</strong>}
+              {mark && (
+                <span className="answer-mark" role="img" aria-label={markLabel}>
+                  {mark}
+                </span>
+              )}
             </div>
           );
         })}

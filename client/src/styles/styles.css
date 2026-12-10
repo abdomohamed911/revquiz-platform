@@ -166,12 +166,13 @@ button:hover {
   background-color: #fff;
 }
 
-.card .answer-label {
-  display: block;
-  margin-top: 6px;
-  font-size: 14px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.card .answer-mark {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -2px;
 }
 
 .card.correct {
