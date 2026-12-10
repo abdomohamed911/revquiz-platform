@@ -4,8 +4,17 @@ import mongoose from 'mongoose';
 const dbConnection = {
   connect: async () => {
     try {
-      // Support MONGODB_URI, MONGODB_URL (Railway), DB_URL (local), or default
-      const uri = process.env.MONGODB_URI || process.env.MONGODB_URL || process.env.DB_URL || 'mongodb://localhost:27017';
+      // A host, user and password kept in separate variables lets a host hold the
+      // credential without anyone pasting a full connection string around.
+      const { MONGODB_HOST, MONGODB_USER, MONGODB_PASSWORD } = process.env;
+      const composed =
+        MONGODB_HOST && MONGODB_USER && MONGODB_PASSWORD
+          ? `mongodb+srv://${encodeURIComponent(MONGODB_USER)}:${encodeURIComponent(MONGODB_PASSWORD)}@${MONGODB_HOST}/${process.env.DB_NAME || 'revquiz'}?retryWrites=true&w=majority`
+          : undefined;
+
+      // Support MONGODB_URI, MONGODB_URL (Railway), a composed host, DB_URL (local), or default
+      const uri =
+        process.env.MONGODB_URI || process.env.MONGODB_URL || composed || process.env.DB_URL || 'mongodb://localhost:27017';
       const dbName = process.env.DB_NAME;
 
       const options: mongoose.ConnectOptions = {};
