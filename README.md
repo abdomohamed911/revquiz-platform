@@ -1,5 +1,8 @@
 # RevQuiz — Full-Stack Quiz Platform
 
+
+**Live demo:** <https://revquiz-client.onrender.com>
+
 [![CI](https://github.com/abdomohamed911/revquiz-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/abdomohamed911/revquiz-platform/actions/workflows/ci.yml)
 
 A full-stack quiz platform for Alamein International University. Students select their faculty, course, and difficulty level, then take quizzes with real-time scoring and persistent score tracking.
