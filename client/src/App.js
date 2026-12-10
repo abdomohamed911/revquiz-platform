@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, useNavigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import HomePage from "./components/HomePage";
 import FacultySelectionPage from "./components/FacultySelectionPage";
@@ -12,9 +13,37 @@ import LoginPage from "./components/LoginPage";
 import SignupPage from "./components/SignupPage";
 import ProfilePage from "./components/ProfilePage";
 import AdminPage from "./components/admin/AdminPage";
+// Listens for the 401 signal from the axios interceptor and moves the person to
+// the login screen, remembering the page they were on so login sends them back.
+function SessionExpiredRedirect() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const onExpired = () => {
+      const from = window.location.pathname + window.location.search;
+      sessionStorage.setItem("redirectTo", from);
+      if (window.location.pathname !== "/login") {
+        navigate("/login", {
+          replace: true,
+          state: {
+            message: "Your session expired. Please log in again.",
+            redirectTo: from,
+          },
+        });
+      }
+    };
+
+    window.addEventListener("revquiz:session-expired", onExpired);
+    return () => window.removeEventListener("revquiz:session-expired", onExpired);
+  }, [navigate]);
+
+  return null;
+}
+
 function App() {
   return (
     <Router>
+      <SessionExpiredRedirect />
       <Navbar />
       <div className="app-container">
         <Routes>

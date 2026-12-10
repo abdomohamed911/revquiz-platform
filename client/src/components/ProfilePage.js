@@ -11,8 +11,12 @@ function ProfilePage() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) {
-      setError("Not authenticated");
-      setLoading(false);
+      navigate("/login", {
+        state: {
+          redirectTo: "/profile",
+          message: "Please log in to see your profile.",
+        },
+      });
       return;
     }
     api
@@ -25,7 +29,7 @@ function ProfilePage() {
         setError("Failed to load profile");
         setLoading(false);
       });
-  }, []);
+  }, [navigate]);
 
   // Helper to fetch quiz, course, and faculty info for a quiz id
   const handleQuizClick = async (quizId) => {

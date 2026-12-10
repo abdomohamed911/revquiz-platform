@@ -9,6 +9,7 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const notice = location.state?.message;
 
   useEffect(() => {
     // Only save intended path if redirected
@@ -91,9 +92,9 @@ function LoginPage() {
           >
             {loading ? "Logging in..." : "Login"}
           </button>
-          {error && (
+          {(error || notice) && (
             <div className="text-blue-700 bg-blue-100 border border-blue-200 rounded p-2 text-center text-sm mt-2">
-              {error}
+              {error || notice}
             </div>
           )}
         </form>
