@@ -61,7 +61,6 @@ function QuizPage() {
   const handleAnswer = async (opt) => {
     if (isSubmitting.current) return;
     setSelectedId(opt._id);
-    setIsCorrectAnswer(opt.isCorrect);
 
     const currentAnswer = {
       questionId: questions[current]._id,
@@ -71,21 +70,26 @@ function QuizPage() {
     setAnswers(updatedAnswers);
 
     const token = localStorage.getItem("token");
+    // The server does not send isCorrect with the question list, so the
+    // solve call is what says whether this answer was right.
+    let correct = false;
     try {
-      await api.post(
+      const res = await api.post(
         `/questions/${questions[current]._id}/solve`,
         { answer: opt.text },
         { headers: { Authorization: `Bearer ${token}` } }
       );
+      correct = Boolean(res.data?.data?.isCorrect ?? res.data?.isCorrect);
     } catch {
       // Individual solve failed silently, quiz-level submission handles scoring
     }
+    setIsCorrectAnswer(correct);
 
-    if (opt.isCorrect) {
+    if (correct) {
       setScore((prev) => prev + 1);
     }
 
-    const finalScore = opt.isCorrect ? score + 1 : score;
+    const finalScore = correct ? score + 1 : score;
 
     setTimeout(() => {
       if (current + 1 < questions.length) {
@@ -147,7 +151,7 @@ function QuizPage() {
             key={opt._id}
             className={`card ${
               selectedId === opt._id
-                ? opt.isCorrect
+                ? isCorrectAnswer
                   ? "correct"
                   : "incorrect"
                 : ""
