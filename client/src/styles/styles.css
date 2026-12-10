@@ -156,3 +156,32 @@ button:hover {
     grid-template-columns: 1fr !important;
   }
 }
+
+.card.locked {
+  cursor: default;
+}
+
+.card.locked:not(.correct):not(.incorrect):hover {
+  border-color: #e5e5e5;
+  background-color: #fff;
+}
+
+.card .answer-label {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card.correct {
+  background-color: #d4edda !important;
+  border-color: #1e7e34 !important;
+  color: #0f3d1a !important;
+}
+
+.card.incorrect {
+  background-color: #f8d7da !important;
+  border-color: #b21f2d !important;
+  color: #5c1018 !important;
+}

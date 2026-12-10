@@ -10,12 +10,14 @@ function QuizPage() {
   const [score, setScore] = useState(0);
   const [selectedId, setSelectedId] = useState(null);
   const [isCorrectAnswer, setIsCorrectAnswer] = useState(null);
+  const [correctText, setCorrectText] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [quizNameState, setQuizNameState] = useState("");
   const navigate = useNavigate();
   const isSubmitting = useRef(false);
+  const locked = useRef(false);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -59,7 +61,9 @@ function QuizPage() {
   }, [quizName, navigate]);
 
   const handleAnswer = async (opt) => {
-    if (isSubmitting.current) return;
+    // One answer per question: once a pick is made the options are locked.
+    if (isSubmitting.current || locked.current) return;
+    locked.current = true;
     setSelectedId(opt._id);
 
     const currentAnswer = {
@@ -79,11 +83,14 @@ function QuizPage() {
         { answer: opt.text },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      correct = Boolean(res.data?.data?.isCorrect ?? res.data?.isCorrect);
+      const body = res.data?.data ?? res.data;
+      correct = Boolean(body?.isCorrect);
+      setCorrectText(body?.correctAnswer ?? (correct ? opt.text : null));
     } catch {
       // Individual solve failed silently, quiz-level submission handles scoring
     }
     setIsCorrectAnswer(correct);
+    if (correct) setCorrectText(opt.text);
 
     if (correct) {
       setScore((prev) => prev + 1);
@@ -96,6 +103,8 @@ function QuizPage() {
         setCurrent(current + 1);
         setSelectedId(null);
         setIsCorrectAnswer(null);
+        setCorrectText(null);
+        locked.current = false;
       } else {
         isSubmitting.current = true;
         api
@@ -113,7 +122,7 @@ function QuizPage() {
             );
           });
       }
-    }, 700);
+    }, 1400);
   };
 
   if (loading) return <div className="page"><p>Loading questions...</p></div>;
@@ -146,21 +155,37 @@ function QuizPage() {
       <h2>Question {current + 1} of {questions.length}</h2>
       <p>{questions[current]?.question}</p>
       <div className="grid">
-        {questions[current]?.options.map((opt) => (
-          <div
-            key={opt._id}
-            className={`card ${
-              selectedId === opt._id
-                ? isCorrectAnswer
-                  ? "correct"
-                  : "incorrect"
-                : ""
-            }`}
-            onClick={() => handleAnswer(opt)}
-          >
-            {opt.text}
-          </div>
-        ))}
+        {questions[current]?.options.map((opt) => {
+          const answered = selectedId !== null;
+          const picked = selectedId === opt._id;
+          const isRightOption =
+            answered &&
+            correctText !== null &&
+            opt.text.trim().toLowerCase() === correctText.trim().toLowerCase();
+          let state = "";
+          let label = "";
+          if (picked && isCorrectAnswer) {
+            state = "correct";
+            label = "True";
+          } else if (picked && isCorrectAnswer === false) {
+            state = "incorrect";
+            label = "False";
+          } else if (isRightOption) {
+            state = "correct";
+            label = "True";
+          }
+          return (
+            <div
+              key={opt._id}
+              className={`card ${state} ${answered ? "locked" : ""}`}
+              aria-disabled={answered}
+              onClick={() => handleAnswer(opt)}
+            >
+              <span>{opt.text}</span>
+              {label && <strong className="answer-label">{label}</strong>}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

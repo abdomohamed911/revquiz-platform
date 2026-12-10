@@ -52,6 +52,8 @@ async function solveQuestion({
     isCorrect,
     question: question.question,
     answer: matchedOption.text,
+    // Sent after the answer is in, so the client can show the right option.
+    correctAnswer: question.options.find((opt) => opt.isCorrect)?.text,
   });
 }
 
