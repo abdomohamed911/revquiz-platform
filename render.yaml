@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: revquiz-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: server
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.5
+      - key: DB_NAME
+        value: revquiz
+      - key: MONGODB_HOST
+        value: revquiz.1mhhljq.mongodb.net
+      - key: MONGODB_USER
+        value: revquiz_app
+      - key: MONGODB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_KEY
+        value: revquiz-seed-7f3c9a2e4b
+      - key: CORS_ORIGIN
+        value: https://revquiz-platform.vercel.app
