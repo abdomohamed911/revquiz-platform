@@ -7,8 +7,15 @@ import QuestionModel from '@/modules/Question/model';
 
 const seedController = expressAsyncHandler(async (req, res) => {
   const authKey = req.headers['x-seed-key'];
-  if (authKey !== process.env.SEED_KEY) {
+  if (!process.env.SEED_KEY || authKey !== process.env.SEED_KEY) {
     res.status(403).json({ status: 'fail', message: 'Invalid seed key' });
+    return;
+  }
+
+  // Seeding wipes the catalogue, so it only runs on an empty database
+  // unless the caller asks for a reset on purpose.
+  if (req.headers['x-seed-reset'] !== 'yes' && (await FacultyModel.countDocuments()) > 0) {
+    res.status(409).json({ status: 'fail', message: 'Database is already seeded.' });
     return;
   }
 

@@ -23,7 +23,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: SEED_KEY
-        value: revquiz-seed-7f3c9a2e4b
+        generateValue: true
       - key: CORS_ORIGIN
         value: https://revquiz-client.onrender.com,https://revquiz-platform.vercel.app
   - type: web
