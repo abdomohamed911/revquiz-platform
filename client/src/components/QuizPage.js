@@ -7,14 +7,12 @@ function QuizPage() {
   const [questions, setQuestions] = useState([]);
   const [quizId, setQuizId] = useState(null);
   const [current, setCurrent] = useState(0);
-  const [selectedId, setSelectedId] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [quizNameState, setQuizNameState] = useState("");
   const navigate = useNavigate();
   const isSubmitting = useRef(false);
-  const locked = useRef(false);
+  const advanceTimer = useRef(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -37,7 +35,6 @@ function QuizPage() {
           setLoading(false);
           return;
         }
-        setQuizNameState(quiz.name);
         setQuizId(quiz._id);
 
         return api.get("/questions", {
@@ -57,65 +54,87 @@ function QuizPage() {
       });
   }, [quizName, navigate]);
 
-  // No feedback while answering: the pick is only remembered, and the whole
-  // review comes after the quiz is submitted.
+  useEffect(() => () => clearTimeout(advanceTimer.current), []);
+
+  const submitQuiz = (finalAnswers) => {
+    if (isSubmitting.current) return;
+    isSubmitting.current = true;
+    const token = localStorage.getItem("token");
+    const payload = finalAnswers.filter(Boolean);
+
+    api
+      .post(
+        `/questions/quiz/${quizId}/solve`,
+        { answers: payload },
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      .then((res) => {
+        const body = res.data?.data ?? res.data;
+        const results = body?.results ?? [];
+        navigate(
+          `/faculties/${faculty}/courses/${course}/difficulty/${difficulty}/quizzes/${quizName}/results`,
+          {
+            state: {
+              score: body?.correctAnswers ?? results.filter((r) => r.isCorrect).length,
+              total: body?.totalQuestions ?? questions.length,
+              results,
+              questions,
+              answers: payload,
+            },
+          }
+        );
+      })
+      .catch(() => {
+        navigate(
+          `/faculties/${faculty}/courses/${course}/difficulty/${difficulty}/quizzes/${quizName}/results`,
+          { state: { score: 0, total: questions.length, results: [], questions, answers: payload } }
+        );
+      });
+  };
+
+  // No marking while answering: the pick is only remembered. The whole review
+  // comes after the quiz is submitted.
   const handleAnswer = (opt) => {
-    if (isSubmitting.current || locked.current) return;
-    locked.current = true;
-    setSelectedId(opt._id);
+    if (isSubmitting.current) return;
+    const question = questions[current];
+    const updated = [...answers];
+    updated[current] = { questionId: question._id, answer: opt.text };
+    setAnswers(updated);
 
-    const currentAnswer = {
-      questionId: questions[current]._id,
-      answer: opt.text,
-    };
-    const updatedAnswers = [...answers, currentAnswer];
-    setAnswers(updatedAnswers);
-
-    setTimeout(() => {
+    clearTimeout(advanceTimer.current);
+    advanceTimer.current = setTimeout(() => {
       if (current + 1 < questions.length) {
         setCurrent(current + 1);
-        setSelectedId(null);
-        locked.current = false;
-        return;
+      } else if (updated.filter(Boolean).length === questions.length) {
+        submitQuiz(updated);
       }
-
-      isSubmitting.current = true;
-      const token = localStorage.getItem("token");
-      api
-        .post(
-          `/questions/quiz/${quizId}/solve`,
-          { answers: updatedAnswers },
-          { headers: { Authorization: `Bearer ${token}` } }
-        )
-        .then((res) => {
-          const body = res.data?.data ?? res.data;
-          const results = body?.results ?? [];
-          navigate(
-            `/faculties/${faculty}/courses/${course}/difficulty/${difficulty}/quizzes/${quizName}/results`,
-            {
-              state: {
-                score: body?.correctAnswers ?? results.filter((r) => r.isCorrect).length,
-                total: body?.totalQuestions ?? questions.length,
-                results,
-                questions,
-                answers: updatedAnswers,
-              },
-            }
-          );
-        })
-        .catch(() => {
-          navigate(
-            `/faculties/${faculty}/courses/${course}/difficulty/${difficulty}/quizzes/${quizName}/results`,
-            { state: { score: 0, total: questions.length, results: [], questions, answers: updatedAnswers } }
-          );
-        });
     }, 260);
+  };
+
+  const goBack = () => {
+    clearTimeout(advanceTimer.current);
+    if (current > 0) setCurrent(current - 1);
+  };
+
+  const goForward = () => {
+    clearTimeout(advanceTimer.current);
+    if (current + 1 < questions.length) setCurrent(current + 1);
+  };
+
+  const submit = () => {
+    clearTimeout(advanceTimer.current);
+    if (answers.filter(Boolean).length === questions.length) submitQuiz(answers);
   };
 
   if (loading) return <div className="page"><p>Loading questions...</p></div>;
   if (error) return <div className="page"><p>{error}</p></div>;
   if (questions.length === 0) return <div className="page"><p>No questions available for this quiz.</p></div>;
 
+  const question = questions[current];
+  const answerHere = answers[current];
+  const pickedOption = question?.options.find((opt) => opt.text === answerHere?.answer);
+  const isLast = current === questions.length - 1;
+  const allAnswered = answers.filter(Boolean).length === questions.length;
   const progressPercent = ((current + 1) / questions.length) * 100;
 
   return (
@@ -140,22 +159,37 @@ function QuizPage() {
         ></div>
       </div>
       <h2>Question {current + 1} of {questions.length}</h2>
-      <p>{questions[current]?.question}</p>
+      <p>{question?.question}</p>
       <div className="grid">
-        {questions[current]?.options.map((opt) => {
-          const picked = selectedId === opt._id;
-          return (
-            <div
-              key={opt._id}
-              className={`card ${picked ? "selected" : ""}`}
-              aria-disabled={selectedId !== null}
-              onClick={() => handleAnswer(opt)}
-            >
-              <span>{opt.text}</span>
-            </div>
-          );
-        })}
+        {question?.options.map((opt) => (
+          <div
+            key={opt._id}
+            className={`card ${pickedOption?._id === opt._id ? "selected" : ""}`}
+            onClick={() => handleAnswer(opt)}
+          >
+            <span>{opt.text}</span>
+          </div>
+        ))}
       </div>
+
+      <div className="quiz-nav">
+        {current > 0 && (
+          <button type="button" className="secondary" onClick={goBack}>
+            ← Back
+          </button>
+        )}
+        {answerHere && !isLast && (
+          <button type="button" onClick={goForward}>
+            Next →
+          </button>
+        )}
+        {isLast && answerHere && allAnswered && (
+          <button type="button" onClick={submit}>
+            Submit quiz
+          </button>
+        )}
+      </div>
+
       <p className="quiz-hint">
         Answers are marked after you finish, on the review page.
       </p>

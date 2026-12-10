@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import api from "../lib/axios";
-
-const TICK = "\u2713";
-const CROSS = "\u00d7";
+import AnswerMark from "./AnswerMark";
 
 function ResultPage() {
   const location = useLocation();
@@ -83,25 +81,21 @@ function ResultPage() {
                     const isCorrectOption = text === correctText;
                     const isUserPick = text === userText;
                     let cls = "review-option";
-                    let mark = "";
+                    let kind = "";
                     let label = "";
                     if (isCorrectOption) {
                       cls += " correct";
-                      mark = TICK;
+                      kind = "tick";
                       label = "Correct answer";
                     } else if (isUserPick) {
                       cls += " incorrect";
-                      mark = CROSS;
+                      kind = "cross";
                       label = "Your answer";
                     }
                     return (
                       <div className={cls} key={opt._id}>
                         <span>{opt.text}</span>
-                        {mark && (
-                          <span className="answer-mark" role="img" aria-label={label}>
-                            {mark}
-                          </span>
-                        )}
+                        {kind && <AnswerMark kind={kind} label={label} />}
                       </div>
                     );
                   })}

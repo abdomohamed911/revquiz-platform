@@ -254,3 +254,38 @@ button:hover {
   font-weight: 700;
   line-height: 1;
 }
+
+.quiz-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.quiz-nav button {
+  display: block;
+  flex: 1 1 0;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+.quiz-nav button.secondary {
+  background: #fff;
+  color: #007bff;
+  border: 2px solid #007bff;
+}
+
+.quiz-nav button.secondary:hover {
+  background: #f0f8ff;
+}
+
+.answer-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.answer-icon {
+  display: block;
+}
